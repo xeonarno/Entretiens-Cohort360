@@ -41,6 +41,7 @@ db.sqlite3-journal
 .idea/
 .vscode/
 *.code-workspace
+.playwright-cli/
 
 # OS files
 .DS_Store
