@@ -4,7 +4,6 @@ scalaVersion := "2.12.17"
 
 val solrVersion = "8.11.2"
 val sparkVersion = "3.3.2"
-addSbtPlugin("nl.gn0s1s" % "sbt-dotenv" % "3.0.0")
 libraryDependencies ++= Seq(
   "org.apache.spark" %% "spark-core" % sparkVersion,
   "org.apache.spark" %% "spark-sql" % sparkVersion,
@@ -26,14 +25,25 @@ libraryDependencies ++= Seq(
 
 // Configuration pour Spark et Java 17+
 fork := true
-javaOptions ++= Seq(
-  "--add-opens=java.base/java.lang=ALL-UNNAMED",
-  "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
-  "--add-opens=java.base/java.util=ALL-UNNAMED",
-  "--add-opens=java.base/java.nio=ALL-UNNAMED",
-  "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
-  "--add-opens=java.base/sun.nio.cs=ALL-UNNAMED",
-  "--add-opens=java.base/java.security=ALL-UNNAMED",
-  "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED",
-  "--add-opens=java.base/java.math=ALL-UNNAMED"
-)
+javaOptions ++= {
+  val rawVersion = sys.props.getOrElse("java.specification.version", "17")
+  val majorVersion =
+    if (rawVersion.startsWith("1.")) rawVersion.stripPrefix("1.").takeWhile(_.isDigit).toInt
+    else rawVersion.takeWhile(_.isDigit).toInt
+
+  if (majorVersion >= 9) {
+    Seq(
+      "--add-opens=java.base/java.lang=ALL-UNNAMED",
+      "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED",
+      "--add-opens=java.base/java.util=ALL-UNNAMED",
+      "--add-opens=java.base/java.nio=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.ch=ALL-UNNAMED",
+      "--add-opens=java.base/sun.nio.cs=ALL-UNNAMED",
+      "--add-opens=java.base/java.security=ALL-UNNAMED",
+      "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED",
+      "--add-opens=java.base/java.math=ALL-UNNAMED"
+    )
+  } else {
+    Seq.empty
+  }
+}

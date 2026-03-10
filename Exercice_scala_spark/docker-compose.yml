@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   solr:
     image: solr:8.11.2
@@ -8,7 +6,10 @@ services:
       - "8983:8983"
       - "9983:9983"
     volumes:
-      - ./init_solr.sh:/docker-entrypoint-initdb.d/init_solr.sh
+      - ./init_solr.sh:/tmp/init_solr.sh:ro
     environment:
       - SOLR_JAVA_MEM=-Xms512m -Xmx512m
-    command: solr-foreground -c
+    entrypoint:
+      - bash
+      - -lc
+      - tr -d '\r' < /tmp/init_solr.sh > /tmp/init_solr_lf.sh && bash /tmp/init_solr_lf.sh & exec solr-foreground -c
