@@ -1,12 +1,15 @@
 import django_filters
 
-from .models import Patient, Medication
+from medical.patients.domain.models import Patient
 
 
 class PatientFilter(django_filters.FilterSet):
     nom = django_filters.CharFilter(field_name="last_name", lookup_expr="icontains")
+    last_name = django_filters.CharFilter(field_name="last_name", lookup_expr="icontains")
     prenom = django_filters.CharFilter(field_name="first_name", lookup_expr="icontains")
+    first_name = django_filters.CharFilter(field_name="first_name", lookup_expr="icontains")
     date_naissance = django_filters.DateFilter(field_name="birth_date")
+    birth_date = django_filters.DateFilter(field_name="birth_date")
     id = django_filters.CharFilter(method="filter_ids")
 
     def filter_ids(self, queryset, name, value):
@@ -14,23 +17,13 @@ class PatientFilter(django_filters.FilterSet):
         values = []
         if request is not None:
             repeated = request.GET.getlist("id")
-            for v in repeated:
-                values.extend(v.split(","))
+            for item in repeated:
+                values.extend(item.split(","))
         if not values and value:
             values = value.split(",")
-        ids = [int(v) for v in values if str(v).strip().isdigit()]
+        ids = [int(item) for item in values if str(item).strip().isdigit()]
         return queryset.filter(id__in=ids) if ids else queryset
 
     class Meta:
         model = Patient
-        fields = []
-
-
-class MedicationFilter(django_filters.FilterSet):
-    code = django_filters.CharFilter(field_name="code", lookup_expr="icontains")
-    label = django_filters.CharFilter(field_name="label", lookup_expr="icontains")
-    status = django_filters.CharFilter(field_name="status", lookup_expr="exact")
-
-    class Meta:
-        model = Medication
-        fields = ["code", "label", "status"]
+        fields: list[str] = []
