@@ -1,0 +1,11 @@
+node_modules/
+.vite/
+*.tsbuildinfo
+vite.config.d.ts
+vite.config.js
+.agents/
+skills-lock.json
+coverage/
+playwright-report/
+test-results/
+.playwright/
